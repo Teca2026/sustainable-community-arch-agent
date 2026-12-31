@@ -24,13 +24,13 @@ htmlcov/
 *service-account*.json
 
 # Local runtime persistence & generated outputs
-data/
+/data/
 *.db
 *.db-journal
 *.db-wal
 *.sqlite
 *.sqlite3
-exports/
+/exports/
 .adk/
 
 # Terraform state & local variable files
