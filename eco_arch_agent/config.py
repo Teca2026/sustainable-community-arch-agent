@@ -10,7 +10,7 @@ from __future__ import annotations
 import contextlib
 import os
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 with contextlib.suppress(ImportError):
@@ -19,7 +19,7 @@ with contextlib.suppress(ImportError):
     load_dotenv()
 
 
-class ModelTier(str, Enum):
+class ModelTier(StrEnum):
     """Logical routing tiers for workload-appropriate Gemini model selection."""
 
     FAST = "fast"  # Climate lookups, spatial math, RAG formatting, brief publishing
@@ -49,7 +49,7 @@ class AppSettings:
     session_db_url: str = field(
         default_factory=lambda: os.getenv(
             "ECO_ARCH_SESSION_DB_URL",
-            f"sqlite+aiosqlite:///{(Path('./data/sessions.db').resolve())}",
+            f"sqlite+aiosqlite:///{Path('./data/sessions.db').resolve()}",
         )
     )
     memory_db_path: Path = field(

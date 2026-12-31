@@ -150,16 +150,17 @@ def estimate_closed_loop_energy_and_greywater(
     renewable_offset_pct = round(min(150.0, (annual_solar_kwh / annual_demand_kwh) * 100.0), 1)
 
     # 3. Closed-loop water: shared laundry greywater + rainwater -> communal green spaces
-    if params.shared_laundry_machine_pairs > 0:
-        annual_greywater_liters = round(
+    annual_greywater_liters = (
+        round(
             params.target_residents
             * LAUNDRY_WASH_LITERS_PER_RESIDENT_DAY
             * 365.0
             * GREYWATER_RECOVERY_EFFICIENCY,
             1,
         )
-    else:
-        annual_greywater_liters = 0.0
+        if params.shared_laundry_machine_pairs > 0
+        else 0.0
+    )
 
     # Assume effective roof catchment ~ rooftop solar + 40% of total green space (rough roof proxy)
     catchment_area_sqm = max(params.rooftop_solar_available_sqm, params.gross_floor_area_sqm * 0.22)
@@ -169,8 +170,8 @@ def estimate_closed_loop_energy_and_greywater(
     irrigation_demand_liters = round(
         params.total_green_space_sqm * IRRIGATION_LITERS_PER_SQM_YEAR[cooling_level], 1
     )
-    if irrigation_demand_liters > 0:
-        closed_loop_irrigation_pct = round(
+    closed_loop_irrigation_pct = (
+        round(
             min(
                 100.0,
                 ((annual_greywater_liters + annual_rainwater_liters) / irrigation_demand_liters)
@@ -178,8 +179,9 @@ def estimate_closed_loop_energy_and_greywater(
             ),
             1,
         )
-    else:
-        closed_loop_irrigation_pct = 0.0
+        if irrigation_demand_liters > 0
+        else 0.0
+    )
 
     # 4. Carbon savings & CapEx
     total_kwh_avoided = annual_solar_kwh + (baseline_demand_kwh - annual_demand_kwh)

@@ -124,7 +124,7 @@ class PolicyGuardrailPlugin(BasePlugin):
         """Enforce hard domain bounds before executing calculation or export tools."""
         tool_name = getattr(tool, "name", str(tool))
         lot_area = tool_args.get("lot_area_sqm")
-        if isinstance(lot_area, (int, float)) and lot_area > 500_000:
+        if isinstance(lot_area, int | float) and lot_area > 500_000:
             logger.warning(
                 "guardrail_blocked_tool_call",
                 tool_name=tool_name,
@@ -145,7 +145,7 @@ class PolicyGuardrailPlugin(BasePlugin):
             }
 
         budget_usd = tool_args.get("sustainability_budget_usd")
-        if isinstance(budget_usd, (int, float)) and budget_usd < 0:
+        if isinstance(budget_usd, int | float) and budget_usd < 0:
             logger.warning(
                 "guardrail_blocked_tool_call",
                 tool_name=tool_name,

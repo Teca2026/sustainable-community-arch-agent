@@ -16,9 +16,6 @@ from typing import Any
 from eco_arch_agent.observability.tracing import current_trace_context
 from eco_arch_agent.security.pii_redactor import PIIRedactor
 
-_REDACTOR = PIIRedactor()
-_CONFIGURED = False
-
 try:
     import structlog  # type: ignore[import-untyped]
 
@@ -26,6 +23,9 @@ try:
 except ImportError:  # pragma: no cover - fallback for stdlib-only checks
     structlog = None
     _HAS_STRUCTLOG = False
+
+_REDACTOR = PIIRedactor()
+_CONFIGURED = False
 
 
 def _inject_trace_context(

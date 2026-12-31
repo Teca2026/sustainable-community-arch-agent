@@ -6,8 +6,6 @@ from collections.abc import Iterator
 from contextlib import contextmanager, suppress
 from typing import Any
 
-_TRACING_INITIALIZED = False
-
 try:
     from opentelemetry import trace  # type: ignore[import-untyped]
     from opentelemetry.sdk.resources import Resource  # type: ignore[import-untyped]
@@ -27,6 +25,8 @@ except ImportError:  # pragma: no cover - lightweight fallback when otel isn't i
     ConsoleSpanExporter = None
     SimpleSpanProcessor = None
     _HAS_OTEL = False
+
+_TRACING_INITIALIZED = False
 
 
 class _NoOpSpan:

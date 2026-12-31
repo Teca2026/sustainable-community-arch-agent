@@ -42,7 +42,7 @@ def _build_compaction_config(
 ) -> EventsCompactionConfig:
     """Create an ADK EventsCompactionConfig compatible across ADK 1.x and 2.x schemas."""
     summarizer = LlmEventSummarizer(llm=router.build_adk_model(ModelTier.COMPACTION))
-    supported_fields = set(getattr(EventsCompactionConfig, "model_fields", {}).keys())
+    supported_fields = set(getattr(EventsCompactionConfig, "model_fields", {}))
 
     kwargs: dict[str, Any] = {
         "compaction_interval": settings.compaction_interval,
