@@ -131,7 +131,7 @@ def create_sustainability_systems_engineer(router: ModelRouter | None = None) ->
             search_green_building_standards,
         ],
         output_key="sustainability_model_notes",
-        generate_content_config=_default_generate_config(thinking_level="medium"),
+        generate_content_config=_default_generate_config(thinking_level="high"),
     )
 
 
@@ -148,7 +148,7 @@ def create_feasibility_critic_agent(router: ModelRouter | None = None) -> LlmAge
         instruction=FEASIBILITY_CRITIC_PROMPT,
         tools=[finalize_design_refinement],
         output_key="critic_feedback",
-        generate_content_config=_default_generate_config(thinking_level="medium"),
+        generate_content_config=_default_generate_config(thinking_level="high"),
     )
 
 

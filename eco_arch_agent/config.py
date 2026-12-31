@@ -7,17 +7,16 @@ between fast (Flash) and deep-reasoning (Pro) model tiers.
 
 from __future__ import annotations
 
+import contextlib
 import os
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
-try:
+with contextlib.suppress(ImportError):
     from dotenv import load_dotenv
 
     load_dotenv()
-except ImportError:  # pragma: no cover - python-dotenv optional in minimal test envs
-    pass
 
 
 class ModelTier(str, Enum):

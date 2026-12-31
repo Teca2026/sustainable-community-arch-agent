@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
-from typing import Any, Iterator
+from collections.abc import Iterator
+from contextlib import contextmanager, suppress
+from typing import Any
 
 _TRACING_INITIALIZED = False
 
@@ -86,7 +87,7 @@ def configure_tracing(
     provider = TracerProvider(resource=resource)
 
     if otlp_endpoint:
-        try:
+        with suppress(ImportError):
             from opentelemetry.exporter.otlp.proto.http.trace_exporter import (  # type: ignore[import-untyped]
                 OTLPSpanExporter,
             )
@@ -94,11 +95,9 @@ def configure_tracing(
             provider.add_span_processor(
                 BatchSpanProcessor(OTLPSpanExporter(endpoint=otlp_endpoint))
             )
-        except ImportError:
-            pass
 
     if gcp_project_id:
-        try:
+        with suppress(ImportError):
             from opentelemetry.exporter.cloud_trace import (  # type: ignore[import-untyped]
                 CloudTraceSpanExporter,
             )
@@ -106,8 +105,6 @@ def configure_tracing(
             provider.add_span_processor(
                 BatchSpanProcessor(CloudTraceSpanExporter(project_id=gcp_project_id))
             )
-        except ImportError:
-            pass
 
     if console_export and ConsoleSpanExporter is not None and SimpleSpanProcessor is not None:
         provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))

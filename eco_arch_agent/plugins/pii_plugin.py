@@ -82,7 +82,7 @@ class PIIRedactionPlugin(BasePlugin):
                 "pii_scrubbed_user_message",
                 session_id=session_id,
                 redactions=counts,
-                engine=self.redactor.use_cloud_dlp and "cloud_dlp+regex" or "regex",
+                engine="cloud_dlp+regex" if self.redactor.use_cloud_dlp else "regex",
             )
             return scrubbed
         return None

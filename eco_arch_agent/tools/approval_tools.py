@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -132,7 +132,7 @@ def approve_and_export_feasibility_brief(
     export_dir = Path(settings.export_dir)
     export_dir.mkdir(parents=True, exist_ok=True)
 
-    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    timestamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     export_id = f"brief_{timestamp}_{uuid.uuid4().hex[:8]}"
     json_path = export_dir / f"{export_id}.json"
     md_path = export_dir / f"{export_id}.md"
@@ -145,7 +145,7 @@ def approve_and_export_feasibility_brief(
 
     record = {
         "export_id": export_id,
-        "exported_at_utc": datetime.now(timezone.utc).isoformat(),
+        "exported_at_utc": datetime.now(UTC).isoformat(),
         "human_confirmed": human_confirmed,
         "pii_scrubbed": True,
         "disclaimer": (

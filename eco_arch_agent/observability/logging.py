@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import logging
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from eco_arch_agent.observability.tracing import current_trace_context
@@ -51,7 +51,7 @@ class _StdlibJSONFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         trace_ctx = current_trace_context()
         payload: dict[str, Any] = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "severity": record.levelname,
             "logger": record.name,
             "event": record.getMessage(),
