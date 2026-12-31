@@ -1,0 +1,90 @@
+name: AgentOps CI & Evaluation Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-unit-tests:
+    name: Lint, Schema & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install project and dev dependencies
+        run: uv sync --extra dev
+
+      - name: Run Ruff linter
+        run: uv run ruff check eco_arch_agent tests
+
+      - name: Verify zero hardcoded API keys
+        run: |
+          if grep -rnE "AIza[0-9A-Za-z_-]{20,}|sk-[A-Za-z0-9]{20,}" eco_arch_agent tests deployment; then
+            echo "ERROR: Potential hardcoded API key detected!"
+            exit 1
+          fi
+
+      - name: Run offline unit, plugin, and evalset structure tests
+        run: uv run pytest -m "not eval" -v --cov=eco_arch_agent
+
+  terraform-validate:
+    name: Validate Terraform IaC
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Terraform format check
+        working-directory: deployment/terraform
+        run: terraform fmt -check -recursive
+
+      - name: Terraform init & validate (no backend)
+        working-directory: deployment/terraform
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+  adk-golden-evals:
+    name: ADK Golden Dataset Evaluation
+    runs-on: ubuntu-latest
+    needs: [lint-and-unit-tests]
+    if: ${{ secrets.GEMINI_API_KEY != '' }}
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GOOGLE_GENAI_USE_VERTEXAI: "FALSE"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install eval dependencies
+        run: uv sync --extra dev --extra eval
+
+      - name: Run ADK Golden EvalSet via pytest AgentEvaluator
+        run: uv run pytest tests/evals -m eval -v
+
+      - name: Run ADK CLI evaluation
+        run: |
+          uv run adk eval eco_arch_agent tests/evals/eco_arch.evalset.json \
+            --config_file_path=tests/evals/test_config.json \
+            --print_detailed_results

@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sustainable-community-arch-agent"
+version = "0.1.0"
+description = "Sustainable Community Architecture Multi-Agent System built with Google ADK for early-stage eco-building feasibility design."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.11"
+dependencies = [
+    "google-adk[db]>=1.18.0",
+    "google-genai>=1.0.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "python-dotenv>=1.0.1",
+    "structlog>=24.4.0",
+    "aiosqlite>=0.20.0",
+    "sqlalchemy>=2.0.35",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "opentelemetry-api>=1.28.0",
+    "opentelemetry-sdk>=1.28.0",
+    "opentelemetry-exporter-otlp>=1.28.0",
+]
+
+[project.optional-dependencies]
+gcp = [
+    "google-cloud-secret-manager>=2.21.0",
+    "google-cloud-dlp>=3.25.0",
+    "google-cloud-logging>=3.11.0",
+    "opentelemetry-exporter-gcp-trace>=1.8.0",
+    "google-cloud-aiplatform[agent_engines]>=1.112.0",
+]
+eval = [
+    "google-adk[eval]>=1.18.0",
+]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.8.0",
+    "mypy>=1.13.0",
+]
+
+[project.scripts]
+eco-arch-cli = "eco_arch_agent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["eco_arch_agent"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+markers = [
+    "eval: live LLM evaluation tests requiring GEMINI_API_KEY",
+]
