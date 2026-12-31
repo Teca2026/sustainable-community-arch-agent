@@ -69,29 +69,29 @@ jobs:
       GOOGLE_GENAI_USE_VERTEXAI: "FALSE"
     steps:
       - name: Skip live LLM evals when GEMINI_API_KEY secret is not configured
-        if: ${{ secrets.GEMINI_API_KEY == '' }}
+        if: ${{ env.GEMINI_API_KEY == '' }}
         run: echo "GEMINI_API_KEY repository secret is not set; skipping live LLM evals."
 
       - name: Checkout repository
-        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        if: ${{ env.GEMINI_API_KEY != '' }}
         uses: actions/checkout@v4
 
       - name: Install uv
-        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        if: ${{ env.GEMINI_API_KEY != '' }}
         uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
 
       - name: Install eval dependencies
-        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        if: ${{ env.GEMINI_API_KEY != '' }}
         run: uv sync --extra dev --extra eval
 
       - name: Run ADK Golden EvalSet via pytest AgentEvaluator
-        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        if: ${{ env.GEMINI_API_KEY != '' }}
         run: uv run pytest tests/evals -m eval -v
 
       - name: Run ADK CLI evaluation
-        if: ${{ secrets.GEMINI_API_KEY != '' }}
+        if: ${{ env.GEMINI_API_KEY != '' }}
         run: |
           uv run adk eval eco_arch_agent tests/evals/eco_arch.evalset.json \
             --config_file_path=tests/evals/test_config.json \
